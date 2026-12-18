@@ -20,8 +20,12 @@ inline SessionModifiers RollSessionModifiers(const Inventory& inventory, URNG& r
     std::bernoulli_distribution gigaRoll(0.10);
 
     SessionModifiers result;
-    result.fullNight = GearEffects::Has(inventory, Gear::DeskLamp) && fullNightRoll(rng);
-    result.night = !result.fullNight && nightRoll(rng);
+    // Keep the four probability checks independent. If both night variants
+    // are rolled, Full Night takes precedence and ordinary Night is suppressed.
+    const bool rolledFullNight = fullNightRoll(rng);
+    const bool rolledNight = nightRoll(rng);
+    result.fullNight = GearEffects::Has(inventory, Gear::DeskLamp) && rolledFullNight;
+    result.night = rolledNight && !result.fullNight;
     result.fog = fogRoll(rng);
     result.giga = gigaRoll(rng);
     return result;
