@@ -25,7 +25,15 @@
  #include "../LawnCommon.h"
  #include "../Widget/ChallengeScreen.h"
  #include "../../Sexier.TodLib/TodDebug.h"
-@@ -138,6 +139,7 @@
+@@ -119,6 +120,7 @@
+ 		SexierString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
+ 		if (!gSexierAppBase->ReadBufferFromFile(aFileName, &aBuffer, false))
+ 		{
++			PvZCustom::LoadProfileFile(gSexierAppBase, static_cast<int>(mId), mPvzBoxShop);
+ 			return;
+ 		}
+ 
+@@ -138,6 +140,7 @@
  		TodTrace("Failed to player data, resetting it\n");
  		Reset();
  	}
@@ -33,7 +41,7 @@
  }
  
            
-@@ -152,6 +154,7 @@
+@@ -152,6 +155,7 @@
  	MkDir(GetAppDataFolder() + _S("userdata"));
  	SexierString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
  	gSexierAppBase->WriteBytesToFile(aFileName, aWriter.GetDataPtr(), aWriter.GetDataLen());
@@ -41,7 +49,7 @@
  }
  
            
-@@ -159,6 +162,7 @@
+@@ -159,6 +163,7 @@
  {
  	SexierString aFilename = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
  	gSexierAppBase->EraseFile(aFilename);
@@ -49,7 +57,7 @@
  #ifdef _HAS_ZOMBATAR
  	gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat"), mId));
  	gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat.tmp"), mId));
-@@ -179,6 +183,7 @@
+@@ -179,6 +184,7 @@
            
  void PlayerInfo::Reset()
  {
