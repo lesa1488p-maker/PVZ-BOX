@@ -9,14 +9,21 @@ namespace PvZCustom {
 // Pure gear-effect rules. The game loop/UI must call these helpers; this file
 // deliberately does not pretend to spawn suns, coins, or chocolate by itself.
 struct GearEffects {
+    static bool IsEquipped(const Inventory& inv, Gear gear) {
+        const int id = static_cast<int>(gear);
+        for (int equipped : inv.equippedGears)
+            if (equipped == id) return true;
+        return false;
+    }
+
     static bool Has(const Inventory& inv, Gear gear) {
         const auto i = static_cast<std::size_t>(gear);
-        return i < inv.gearCopies.size() && inv.gearCopies[i] > 0;
+        return i < inv.gearCopies.size() && inv.gearCopies[i] > 0 && IsEquipped(inv, gear);
     }
 
     static int Copies(const Inventory& inv, Gear gear) {
         const auto i = static_cast<std::size_t>(gear);
-        return i < inv.gearCopies.size() ? std::min<int>(inv.gearCopies[i], MaxGearCopies(gear)) : 0;
+        return Has(inv, gear) ? std::min<int>(inv.gearCopies[i], MaxGearCopies(gear)) : 0;
     }
 
     static float SunMultiplier(const Inventory& inv) {
