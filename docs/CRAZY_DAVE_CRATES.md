@@ -1,22 +1,30 @@
-# Crazy Dave crate shop rules
+# Правила магазина Безумного Дейва
 
-The shop must expose exactly three purchasable entries:
-1. Plant crate — 1,000 coins.
-2. Gear crate — 5,000 coins.
-3. Active-item crate — 10,000 coins.
+В магазине отображаются ровно три ящика:
+1. Ящик с растениями — 1 000 монет.
+2. Ящик с обычными гирсами — 5 000 монет.
+3. Ящик с активными предметами — 10 000 монет.
 
-No legacy shop offers, seed upgrades, individual plants, or other pages should remain visible in Crazy Dave's shop.
+Другие товары и страницы магазина не отображаются.
 
-## Plant crate
-The reward pool consists of plants only. A plant that was an upgrade in the reference game is represented as an ordinary plant entry in this mod; it is not a separate upgrade item and does not upgrade another plant.
+## Ящик с растениями
 
-Use weighted random selection:
-- ordinary plant entry: weight 3
-- former-upgrade plant entry: weight 1
+Содержит только растения из доступного каталога. Каждое растение имеет одинаковую вероятность выпадения. Растения, которые в исходной игре были улучшениями, здесь являются самостоятельными растениями и не улучшают другие растения. Никаких гирсов и активных предметов в этом ящике нет.
 
-This gives each former-upgrade entry one-third the individual chance of an ordinary plant entry when both are present in the same pool. The plant catalog must be populated from the target game's actual plant definitions/unlock state. Do not hard-code guessed plant IDs.
+## Ящик с обычными гирсами
 
-## Other crates
-- Gear crate: only the nine defined gear types; duplicates allowed.
-- Active-item crate: only Oil, IceShroom, BowlingNut, Hammer and Glove; no duplicates; remove already-owned items from the draw pool.
-- Keep gear inventory/equipment and active-item ownership/selection as separate systems.
+Содержит только девять обычных гирсов: Настольная лампа, Солнышко плюс, ГИГА солнце, Дополнительный слот, Шоколадка, BIG MONEY, СТАРТ ПЛЮС, Энергетик, Дополнительный слот под гирсы.
+
+Доступные к получению гирсы имеют равные шансы. Дубликаты разрешены, но количество не может превышать индивидуальный максимум. Повторный экземпляр не занимает дополнительный слот экипировки.
+
+## Ящик с активными предметами
+
+Содержит только Масло, Ледогриб, Боулинг-орех, Молоток и Перчатку. Все ещё не открытые предметы имеют равные шансы. Полученный предмет исключается из дальнейших выпадений. Если все пять уже открыты, покупка недоступна.
+
+## Разделение инвентарей
+
+Обычные гирсы и активные предметы хранятся отдельно. Гирсы экипируются в слотах панели гирсов; активный предмет выбирается отдельно и заменяет лопату в игровом интерфейсе.
+
+## Начальные солнца
+
+Базовое значение — 50. Солнышко плюс добавляет 25 (максимум один экземпляр). СТАРТ ПЛЮС — отдельный гирс, добавляет 25 за экземпляр (максимум три). Эффекты складываются, если получены оба предмета. СТАРТ ПЛЮС не создаёт ряды кувшинок или горшков: действует последнее прямое уточнение пользователя.
