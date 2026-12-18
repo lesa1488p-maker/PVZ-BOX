@@ -3,7 +3,6 @@
 #include "CustomItems.h"
 #include <array>
 #include <cstddef>
-#include <cstddef>
 #include <cstdint>
 
 namespace PvZCustom {
