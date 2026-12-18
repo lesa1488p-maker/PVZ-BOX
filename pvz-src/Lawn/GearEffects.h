@@ -59,7 +59,7 @@ struct GearEffects {
     }
 
     static int StartSun(const Inventory& inv) {
-        return StartSunCount(inv);
+        return 50 + (Has(inv, Gear::SunPlus) ? 25 : 0);
     }
 
     static int SeedSlots(const Inventory& inv) {
@@ -71,7 +71,7 @@ struct GearEffects {
     }
 
     static int ExtraSupportRows(const Inventory& inv, BoardLocation location) {
-        return StartPlusExtraRows(inv, location);
+        return Has(inv, Gear::StartPlus) && (location == BoardLocation::Pool || location == BoardLocation::Roof) ? 3 : 0;
     }
 };
 
