@@ -1,0 +1,96 @@
+--- a/pvz-src/ConstEnums.h
++++ b/pvz-src/ConstEnums.h
+@@
+-    GAMEMODE_RESERVED_1,
++    GAMEMODE_RESERVED_1, // PVZ-BOX roguelike run
+--- a/pvz-src/Lawn/Widget/ChallengeScreen.cpp
++++ b/pvz-src/Lawn/Widget/ChallengeScreen.cpp
+@@
+-    { GAMEMODE_RESERVED_1, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
++    { GAMEMODE_RESERVED_1, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("PVZ-BOX") },
+--- a/pvz-src/Lawn/Challenge.cpp
++++ b/pvz-src/Lawn/Challenge.cpp
+@@
+ void Challenge::InitZombieWaves()
+ {
+ 	GameMode aGameMode = mApp->mGameMode;
+ 	bool* aList = mBoard->mZombieAllowed;
++    // PVZ-BOX owns its wave composition in Board::PickZombieWaves.
++    // Keep this allow-list broad enough for the run's location-based picker.
++    if (aGameMode == GAMEMODE_RESERVED_1)
++    {
++        aList[ZOMBIE_NORMAL] = true;
++        aList[ZOMBIE_FLAG] = true;
++        aList[ZOMBIE_TRAFFIC_CONE] = true;
++        aList[ZOMBIE_NEWSPAPER] = true;
++        aList[ZOMBIE_PAIL] = true;
++        aList[ZOMBIE_FOOTBALL] = true;
++        aList[ZOMBIE_POLEVAULTER] = true;
++        aList[ZOMBIE_DANCER] = true;
++        aList[ZOMBIE_DIGGER] = true;
++        aList[ZOMBIE_SNORKEL] = true;
++        aList[ZOMBIE_DOLPHIN_RIDER] = true;
++        aList[ZOMBIE_ZAMBONI] = true;
++        aList[ZOMBIE_BOBSLED] = true;
++        aList[ZOMBIE_POGO] = true;
++        aList[ZOMBIE_BUNGEE] = true;
++        aList[ZOMBIE_GARGANTUAR] = true;
++        return;
++    }
+     if (aGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
+--- a/pvz-src/Lawn/Board.cpp
++++ b/pvz-src/Lawn/Board.cpp
+@@
+ void Board::PickZombieWaves()
+ {
++    if (mApp->mGameMode == GAMEMODE_RESERVED_1)
++    {
++        // First engine-connected PVZ-BOX wave pass: 25 waves, capped by the
++        // engine's 50-zombie storage per wave. Difficulty rises by wave.
++        // The final wave is a Gargantuar boss encounter (not the vanilla Zombot).
++        static const ZombieType aPool[] = {
++            ZOMBIE_NORMAL, ZOMBIE_TRAFFIC_CONE, ZOMBIE_NEWSPAPER,
++            ZOMBIE_PAIL, ZOMBIE_FOOTBALL, ZOMBIE_POLEVAULTER,
++            ZOMBIE_DANCER, ZOMBIE_DIGGER, ZOMBIE_SNORKEL,
++            ZOMBIE_DOLPHIN_RIDER, ZOMBIE_ZAMBONI, ZOMBIE_BOBSLED,
++            ZOMBIE_POGO, ZOMBIE_BUNGEE
++        };
++        mNumWaves = 25;
++        for (int wave = 0; wave < mNumWaves; ++wave)
++        {
++            ZombiePicker picker;
++            ZombiePickerInitForWave(&picker);
++            const int budget = 8 + wave * 5;
++            picker.mZombiePoints = budget;
++            int spawned = 0;
++            if (wave == 24)
++            {
++                PutZombieInWave(ZOMBIE_GARGANTUAR, wave, &picker);
++                continue;
++            }
++            while (picker.mZombiePoints > 0 && spawned < MAX_ZOMBIES_IN_WAVE)
++            {
++                const int poolIndex = Sexier::Rand((int)(sizeof(aPool) / sizeof(aPool[0])));
++                const ZombieType type = aPool[poolIndex];
++                const int value = GetZombieDefinition(type).mZombieValue;
++                if (value <= 0 || value > picker.mZombiePoints)
++                {
++                    // If the remaining budget cannot buy this type, try a cheap basic zombie.
++                    if (GetZombieDefinition(ZOMBIE_NORMAL).mZombieValue > picker.mZombiePoints)
++                        break;
++                    PutZombieInWave(ZOMBIE_NORMAL, wave, &picker);
++                }
++                else
++                {
++                    PutZombieInWave(type, wave, &picker);
++                }
++                ++spawned;
++            }
++            if (spawned == 0)
++                PutZombieInWave(ZOMBIE_NORMAL, wave, &picker);
++        }
++        return;
++    }
+     if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZOMBIE_TRAP)
+*** End Patch
+PATCH
