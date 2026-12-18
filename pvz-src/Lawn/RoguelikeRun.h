@@ -43,14 +43,16 @@ public:
     }
 
     bool PrepareRound(int pointBudget, const std::vector<WaveEnemyOption>& enemies) {
-        if (mState != RunState::Preparing || pointBudget < 0) return false;
+        if (mState != RunState::Preparing || pointBudget <= 0) return false;
         mCurrentWave = BuildWave(mRound, pointBudget, enemies, mRng);
+        if (mCurrentWave.spawns.empty()) return false;
         mState = RunState::InRound;
         return true;
     }
 
-    bool CompleteRound(ShopState& profile) {
+    bool CompleteRound(ShopState& profile, bool bossDefeated = false) {
         if (mState != RunState::InRound) return false;
+        if (IsBossRound() && !bossDefeated) return false;
         const int reward = static_cast<int>(RoundRewardBeforeRounding(mInventory));
         if (reward < 0 || profile.coins > std::numeric_limits<int>::max() - reward) return false;
         profile.coins += reward;
