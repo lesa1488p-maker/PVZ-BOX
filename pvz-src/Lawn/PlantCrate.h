@@ -1,9 +1,8 @@
 #pragma once
+#include "CustomItems.h"
 #include <random>
 
 namespace PvZCustom {
-
-struct PlantReward { int plantId; };
 
 // Uniform draw: every entry in the supplied unlocked-plant catalog has
 // exactly the same chance, including plants that used to be upgrades.
