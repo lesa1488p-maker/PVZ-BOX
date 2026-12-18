@@ -16,7 +16,7 @@ public:
     bool Start(const ShopState& profile, BoardLocation location,
                const std::vector<int>& selectedPlants, std::uint32_t seed) {
         if (mState != RunState::NotStarted && mState != RunState::Finished) return false;
-        if (selectedPlants.empty() || selectedPlants.size() > 10) return false;
+        if (selectedPlants.empty() || selectedPlants.size() > static_cast<std::size_t>(GearEffects::SeedSlots(profile.items))) return false;
         for (std::size_t i = 0; i < selectedPlants.size(); ++i) {
             if (selectedPlants[i] < 0 || !OwnsPlant(profile, selectedPlants[i])) return false;
             for (std::size_t j = 0; j < i; ++j)
