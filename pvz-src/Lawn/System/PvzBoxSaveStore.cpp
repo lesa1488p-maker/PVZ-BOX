@@ -2,12 +2,12 @@
 #include <system_error>
 #include <cstdio>
 #include <vector>
+#include <utility>
 
-#include "../../LawnApp.h"
-#include "../System/PlayerInfo.h"
-#include "../../SexierAppFramework/Buffer.h"
-#include "../../SexierAppFramework/Common.h"
-#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../../SexierAppFramework/SexierAppBase.h"
+#include "../../../SexierAppFramework/Buffer.h"
+#include "../../../SexierAppFramework/Common.h"
+#include "../../../Sexier.TodLib/TodCommon.h"
 #include "PvzBoxSaveStore.h"
 
 #ifdef _WIN32
@@ -16,18 +16,18 @@
 
 namespace PvZCustom {
 
-static SexierString ProfilePath(const PlayerInfo& profile) {
-    return GetAppDataFolder() + StrFormat(_S("userdata/pvz-box-user%d.dat"), profile.mId);
+static SexierString ProfilePath(int profileId) {
+    return GetAppDataFolder() + StrFormat(_S("userdata/pvz-box-user%d.dat"), profileId);
 }
 
-bool SaveProfileFile(LawnApp* app, const ShopState& state) {
-    if (!app || !app->mPlayerInfo) return false;
+bool SaveProfileFile(Sexier::SexierAppBase* app, int profileId, const ShopState& state) {
+    if (!app || profileId < 0) return false;
 
     std::vector<std::uint8_t> bytes;
     if (EncodeSave(state, bytes) != SaveStatus::Ok) return false;
 
     MkDir(GetAppDataFolder() + _S("userdata"));
-    const SexierString path = ProfilePath(*app->mPlayerInfo);
+    const SexierString path = ProfilePath(profileId);
     const SexierString temp = path + _S(".tmp");
     FILE* file = sexierfopen(temp.c_str(), _S("wb"));
     if (!file) return false;
@@ -55,11 +55,11 @@ bool SaveProfileFile(LawnApp* app, const ShopState& state) {
     return replaced;
 }
 
-bool LoadProfileFile(LawnApp* app, ShopState& state) {
-    if (!app || !app->mPlayerInfo) return false;
+bool LoadProfileFile(Sexier::SexierAppBase* app, int profileId, ShopState& state) {
+    if (!app || profileId < 0) return false;
 
     Buffer buffer;
-    if (!app->ReadBufferFromFile(ProfilePath(*app->mPlayerInfo), &buffer, false) ||
+    if (!app->ReadBufferFromFile(ProfilePath(profileId), &buffer, false) ||
         buffer.GetDataLen() <= 0) return false;
 
     const auto* begin = buffer.GetDataPtr();
@@ -69,6 +69,13 @@ bool LoadProfileFile(LawnApp* app, ShopState& state) {
 
     state = std::move(loaded.state);
     return true;
+}
+
+void DeleteProfileFile(Sexier::SexierAppBase* app, int profileId) {
+    if (!app || profileId < 0) return;
+    const SexierString path = ProfilePath(profileId);
+    app->EraseFile(path);
+    app->EraseFile(path + _S(".tmp"));
 }
 
 } // namespace PvZCustom
