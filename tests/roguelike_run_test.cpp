@@ -36,11 +36,14 @@ int main() {
     for (int round = 1; round <= 25; ++round) {
         assert(run.Round() == round);
         assert(run.IsBossRound() == (round == 25));
+        assert(!run.PrepareRound(0, enemies));
+        assert(!run.PrepareRound(20, {}));
         assert(run.PrepareRound(20, enemies));
         assert(run.State() == RunState::InRound);
         assert(!run.PrepareRound(20, enemies));
         const int before = profile.coins;
-        assert(run.CompleteRound(profile));
+        if (round == 25) assert(!run.CompleteRound(profile));
+        assert(run.CompleteRound(profile, round == 25));
         assert(profile.coins == before + 750);
         assert(!run.CompleteRound(profile));
         if (round < 25) {
