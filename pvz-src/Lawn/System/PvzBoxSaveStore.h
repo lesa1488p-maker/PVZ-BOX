@@ -1,12 +1,13 @@
 #pragma once
 
-#include "PvzBoxSave.h"
+#include "../PvzBoxSave.h"
 
-class LawnApp;
+namespace Sexier { class SexierAppBase; }
 
 namespace PvZCustom {
 
-bool SaveProfileFile(LawnApp* app, const ShopState& state);
-bool LoadProfileFile(LawnApp* app, ShopState& state);
+bool SaveProfileFile(Sexier::SexierAppBase* app, int profileId, const ShopState& state);
+bool LoadProfileFile(Sexier::SexierAppBase* app, int profileId, ShopState& state);
+void DeleteProfileFile(Sexier::SexierAppBase* app, int profileId);
 
 } // namespace PvZCustom
