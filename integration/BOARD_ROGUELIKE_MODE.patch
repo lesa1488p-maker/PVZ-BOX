@@ -1,54 +1,12 @@
---- a/pvz-src/ConstEnums.h
-+++ b/pvz-src/ConstEnums.h
-@@
--    GAMEMODE_RESERVED_1,
-+    GAMEMODE_RESERVED_1, // PVZ-BOX roguelike run
---- a/pvz-src/Lawn/Widget/ChallengeScreen.cpp
-+++ b/pvz-src/Lawn/Widget/ChallengeScreen.cpp
-@@
--    { GAMEMODE_RESERVED_1, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
-+    { GAMEMODE_RESERVED_1, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("PVZ-BOX") },
---- a/pvz-src/Lawn/Challenge.cpp
-+++ b/pvz-src/Lawn/Challenge.cpp
-@@
- void Challenge::InitZombieWaves()
- {
- 	GameMode aGameMode = mApp->mGameMode;
- 	bool* aList = mBoard->mZombieAllowed;
-+    // PVZ-BOX owns its wave composition in Board::PickZombieWaves.
-+    // Keep this allow-list broad enough for the run's location-based picker.
-+    if (aGameMode == GAMEMODE_RESERVED_1)
-+    {
-+        aList[ZOMBIE_NORMAL] = true;
-+        aList[ZOMBIE_FLAG] = true;
-+        aList[ZOMBIE_TRAFFIC_CONE] = true;
-+        aList[ZOMBIE_NEWSPAPER] = true;
-+        aList[ZOMBIE_PAIL] = true;
-+        aList[ZOMBIE_FOOTBALL] = true;
-+        aList[ZOMBIE_POLEVAULTER] = true;
-+        aList[ZOMBIE_DANCER] = true;
-+        aList[ZOMBIE_DIGGER] = true;
-+        aList[ZOMBIE_SNORKEL] = true;
-+        aList[ZOMBIE_DOLPHIN_RIDER] = true;
-+        aList[ZOMBIE_ZAMBONI] = true;
-+        aList[ZOMBIE_BOBSLED] = true;
-+        aList[ZOMBIE_POGO] = true;
-+        aList[ZOMBIE_BUNGEE] = true;
-+        aList[ZOMBIE_GARGANTUAR] = true;
-+        return;
-+    }
-     if (aGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
 --- a/pvz-src/Lawn/Board.cpp
 +++ b/pvz-src/Lawn/Board.cpp
-@@
+@@ -715,6 +715,44 @@
+           
  void Board::PickZombieWaves()
  {
 +    if (mApp->mGameMode == GAMEMODE_RESERVED_1)
 +    {
-+        // First engine-connected PVZ-BOX wave pass: 25 waves, capped by the
-+        // engine's 50-zombie storage per wave. Difficulty rises by wave.
-+        // The final wave is a Gargantuar boss encounter (not the vanilla Zombot).
-+        static const ZombieType aPool[] = {
++        static const ZombieType aPvzBoxPool[] = {
 +            ZOMBIE_NORMAL, ZOMBIE_TRAFFIC_CONE, ZOMBIE_NEWSPAPER,
 +            ZOMBIE_PAIL, ZOMBIE_FOOTBALL, ZOMBIE_POLEVAULTER,
 +            ZOMBIE_DANCER, ZOMBIE_DIGGER, ZOMBIE_SNORKEL,
@@ -56,41 +14,59 @@
 +            ZOMBIE_POGO, ZOMBIE_BUNGEE
 +        };
 +        mNumWaves = 25;
-+        for (int wave = 0; wave < mNumWaves; ++wave)
++        for (int aWave = 0; aWave < mNumWaves; ++aWave)
 +        {
-+            ZombiePicker picker;
-+            ZombiePickerInitForWave(&picker);
-+            const int budget = 8 + wave * 5;
-+            picker.mZombiePoints = budget;
-+            int spawned = 0;
-+            if (wave == 24)
++            ZombiePicker aPicker;
++            ZombiePickerInitForWave(&aPicker);
++            if (aWave == 24)
 +            {
-+                PutZombieInWave(ZOMBIE_GARGANTUAR, wave, &picker);
++                PutZombieInWave(ZOMBIE_GARGANTUAR, aWave, &aPicker);
 +                continue;
 +            }
-+            while (picker.mZombiePoints > 0 && spawned < MAX_ZOMBIES_IN_WAVE)
++            int aBudget = 10 + aWave * 5;
++            int aSpawned = 0;
++            while (aBudget > 0 && aSpawned < MAX_ZOMBIES_IN_WAVE)
 +            {
-+                const int poolIndex = Sexier::Rand((int)(sizeof(aPool) / sizeof(aPool[0])));
-+                const ZombieType type = aPool[poolIndex];
-+                const int value = GetZombieDefinition(type).mZombieValue;
-+                if (value <= 0 || value > picker.mZombiePoints)
-+                {
-+                    // If the remaining budget cannot buy this type, try a cheap basic zombie.
-+                    if (GetZombieDefinition(ZOMBIE_NORMAL).mZombieValue > picker.mZombiePoints)
-+                        break;
-+                    PutZombieInWave(ZOMBIE_NORMAL, wave, &picker);
-+                }
-+                else
-+                {
-+                    PutZombieInWave(type, wave, &picker);
-+                }
-+                ++spawned;
++                const ZombieType aType = aPvzBoxPool[Sexier::Rand((int)(sizeof(aPvzBoxPool) / sizeof(aPvzBoxPool[0])))];
++                const int aCost = GetZombieDefinition(aType).mZombieValue;
++                const ZombieType aChosen = aCost <= aBudget ? aType : ZOMBIE_NORMAL;
++                const int aChosenCost = GetZombieDefinition(aChosen).mZombieValue;
++                if (aChosenCost <= 0 || aChosenCost > aBudget)
++                    break;
++                PutZombieInWave(aChosen, aWave, &aPicker);
++                aBudget -= aChosenCost;
++                ++aSpawned;
 +            }
-+            if (spawned == 0)
-+                PutZombieInWave(ZOMBIE_NORMAL, wave, &picker);
++            if (aSpawned == 0)
++                PutZombieInWave(ZOMBIE_NORMAL, aWave, &aPicker);
 +        }
 +        return;
 +    }
      if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZOMBIE_TRAP)
-*** End Patch
-PATCH
+     {
+         mNumWaves = 10;
+--- a/pvz-src/Lawn/Challenge.cpp
++++ b/pvz-src/Lawn/Challenge.cpp
+@@ -2820,6 +2820,12 @@
+ {
+ 	GameMode aGameMode = mApp->mGameMode;
+ 	bool* aList = mBoard->mZombieAllowed;
++    if (aGameMode == GAMEMODE_RESERVED_1)
++    {
++        for (ZombieType aType = ZOMBIE_NORMAL; aType < NUM_ZOMBIE_TYPES; aType = (ZombieType)((int)aType + 1))
++            aList[(int)aType] = true;
++        return;
++    }
+     if (aGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
+     {
+         for (auto type : {ZOMBIE_NORMAL, ZOMBIE_FLAG, ZOMBIE_POLEVAULTER, ZOMBIE_FOOTBALL,
+--- a/pvz-src/Lawn/Widget/ChallengeScreen.cpp
++++ b/pvz-src/Lawn/Widget/ChallengeScreen.cpp
+@@ -116,7 +116,7 @@
+ 	{ GAMEMODE_CHALLENGE_SPAM_SKILL, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Spam Skill") },
+ 	{ GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Spicy Party Endless") },
+     { GAMEMODE_CHALLENGE_HEAVY_WEAPON, 10, CHALLENGE_PAGE_CONSOLE_MINIGAMES, 0, 0, _S("Heavy Weapon") },
+-    { GAMEMODE_RESERVED_1, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
++    { GAMEMODE_RESERVED_1, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("PVZ-BOX") },
+     { GAMEMODE_RESERVED_2, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
+ };
