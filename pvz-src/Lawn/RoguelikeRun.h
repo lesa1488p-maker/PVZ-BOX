@@ -4,6 +4,7 @@
 #include "WaveDirector.h"
 #include "CrateShop.h"
 #include <random>
+#include <limits>
 #include <vector>
 
 namespace PvZCustom {
