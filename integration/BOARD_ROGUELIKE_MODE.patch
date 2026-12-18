@@ -67,6 +67,12 @@
  	{ GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Spicy Party Endless") },
      { GAMEMODE_CHALLENGE_HEAVY_WEAPON, 10, CHALLENGE_PAGE_CONSOLE_MINIGAMES, 0, 0, _S("Heavy Weapon") },
 -    { GAMEMODE_RESERVED_1, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
-+    { GAMEMODE_RESERVED_1, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("PVZ-BOX") },
++    { GAMEMODE_RESERVED_1, 10, CHALLENGE_PAGE_CUSTOM_MINIGAMES, 0, 0, _S("PVZ-BOX") },
      { GAMEMODE_RESERVED_2, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
  };
+@@ -253,7 +253,7 @@
+ 				case CHALLENGE_PAGE_CONSOLE_MINIGAMES: aPageButton->mLabel = _S("Console"); break;
+-				case CHALLENGE_PAGE_CUSTOM_MINIGAMES: aPageButton->mLabel = _S("Custom"); break;
++				case CHALLENGE_PAGE_CUSTOM_MINIGAMES: aPageButton->mLabel = _S("PVZ-BOX"); break;
+ 				default: break;
+ 				}
