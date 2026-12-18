@@ -13,8 +13,7 @@
 - `pvz-src/Lawn/RoguelikeSession.h`
 - `pvz-src/Lawn/RoguelikeRun.h`
 - `pvz-src/Lawn/PvzBoxSave.h`
-- `pvz-src/Lawn/System/PvzBoxSaveStore.h`
-- `pvz-src/Lawn/System/PvzBoxSaveStore.cpp`
+- `pvz-src/Lawn/System/PvzBoxSaveStore.h` (header-only; не требует добавлять новый .cpp в проект сборки)
 
 Затем из корня исходников применить hook-и профиля:
 
