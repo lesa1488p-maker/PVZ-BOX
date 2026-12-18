@@ -82,6 +82,7 @@ public:
     RunState State() const { return mState; }
     int Round() const { return mRound; }
     BoardLocation Location() const { return mLocation; }
+    BoardLocation Location() const { return mLocation; }
     const SessionModifiers& Modifiers() const { return mModifiers; }
     const WavePlan& CurrentWave() const { return mCurrentWave; }
     const std::vector<int>& SelectedPlants() const { return mSelectedPlants; }
