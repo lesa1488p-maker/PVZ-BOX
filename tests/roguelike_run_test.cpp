@@ -10,6 +10,12 @@ int main() {
     assert(AddGear(profile.items, Gear::SunPlus));
     assert(AddGear(profile.items, Gear::BigMoney));
     assert(AddGear(profile.items, Gear::StartPlus));
+    assert(AddGear(profile.items, Gear::ExtraSeedSlot));
+    assert(AddGear(profile.items, Gear::ExtraGearSlot));
+    assert(AddGear(profile.items, Gear::ExtraGearSlot));
+    assert(EquipGear(profile.items, 0, static_cast<int>(Gear::SunPlus)));
+    assert(EquipGear(profile.items, 1, static_cast<int>(Gear::BigMoney)));
+    assert(EquipGear(profile.items, 2, static_cast<int>(Gear::StartPlus)));
 
     RoguelikeRun run;
     assert(!run.PrepareRound(10, {}));
