@@ -55,9 +55,6 @@ inline bool IsValidSaveState(const ShopState& state) {
         if (state.items.gearCopies[i] > MaxGearCopies(static_cast<Gear>(i))) return false;
         if (state.items.gearStars[i] != state.items.gearCopies[i]) return false;
     }
-    for (int i = 0; i < static_cast<int>(Active::Count); ++i) {
-        if (state.items.activeOwned[static_cast<std::size_t>(i)] > 1) return false;
-    }
     if (state.items.equippedActive < -1 ||
         state.items.equippedActive >= static_cast<int>(Active::Count)) return false;
     if (state.items.equippedActive >= 0 &&
