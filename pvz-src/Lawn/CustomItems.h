@@ -39,8 +39,15 @@ inline int MaxGearCopies(Gear item) {
 
 inline int StartSunCount(const Inventory& inv) {
     const int sunPlus = std::min<int>(1, inv.gearCopies[static_cast<size_t>(Gear::SunPlus)]);
-    const int startPlus = std::min<int>(3, inv.gearCopies[static_cast<size_t>(Gear::StartPlus)]);
-    return 50 + 25 * (sunPlus + startPlus);
+    return 50 + 25 * sunPlus;
+}
+
+// START PLUS creates three additional support rows at session start.
+// Pool: lily pads. Roof: flower pots. The ordinary lawn gets no extra rows.
+enum class BoardLocation : uint8_t { Lawn, Pool, Roof };
+inline int StartPlusExtraRows(const Inventory& inv, BoardLocation location) {
+    if (inv.gearCopies[static_cast<size_t>(Gear::StartPlus)] == 0) return 0;
+    return (location == BoardLocation::Pool || location == BoardLocation::Roof) ? 3 : 0;
 }
 
 inline int SeedSlotCount(const Inventory& inv) {
