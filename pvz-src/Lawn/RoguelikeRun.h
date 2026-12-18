@@ -1,0 +1,85 @@
+#pragma once
+
+#include "RoguelikeSession.h"
+#include "WaveDirector.h"
+#include "CrateShop.h"
+#include <random>
+#include <vector>
+
+namespace PvZCustom {
+
+enum class RunState : std::uint8_t { NotStarted, Preparing, InRound, RoundComplete, Finished };
+
+class RoguelikeRun {
+public:
+    bool Start(const ShopState& profile, BoardLocation location,
+               const std::vector<int>& selectedPlants, std::uint32_t seed) {
+        if (mState != RunState::NotStarted && mState != RunState::Finished) return false;
+        if (selectedPlants.empty() || selectedPlants.size() > 10) return false;
+        for (std::size_t i = 0; i < selectedPlants.size(); ++i) {
+            if (selectedPlants[i] < 0 || !OwnsPlant(profile, selectedPlants[i])) return false;
+            for (std::size_t j = 0; j < i; ++j)
+                if (selectedPlants[i] == selectedPlants[j]) return false;
+        }
+
+        mInventory = profile.items;
+        mLocation = location;
+        mSelectedPlants = selectedPlants;
+        mRng.seed(seed);
+        mModifiers = RollSessionModifiers(mInventory, mRng);
+        mRound = 1;
+        mCurrentWave = WavePlan{};
+        mState = RunState::Preparing;
+        return true;
+    }
+
+    bool PrepareRound(int pointBudget, const std::vector<WaveEnemyOption>& enemies) {
+        if (mState != RunState::Preparing || pointBudget < 0) return false;
+        mCurrentWave = BuildWave(mRound, pointBudget, enemies, mRng);
+        mState = RunState::InRound;
+        return true;
+    }
+
+    bool CompleteRound(ShopState& profile) {
+        if (mState != RunState::InRound) return false;
+        const int reward = static_cast<int>(RoundRewardBeforeRounding(mInventory));
+        if (reward < 0 || profile.coins > std::numeric_limits<int>::max() - reward) return false;
+        profile.coins += reward;
+        mState = RunState::RoundComplete;
+        return true;
+    }
+
+    bool Advance() {
+        if (mState != RunState::RoundComplete) return false;
+        if (mRound >= SessionRoundCount) {
+            mState = RunState::Finished;
+            return true;
+        }
+        ++mRound;
+        mCurrentWave = WavePlan{};
+        mState = RunState::Preparing;
+        return true;
+    }
+
+    RunState State() const { return mState; }
+    int Round() const { return mRound; }
+    BoardLocation Location() const { return mLocation; }
+    const SessionModifiers& Modifiers() const { return mModifiers; }
+    const WavePlan& CurrentWave() const { return mCurrentWave; }
+    const std::vector<int>& SelectedPlants() const { return mSelectedPlants; }
+    bool IsBossRound() const { return PvZCustom::IsBossRound(mRound); }
+    int StartSun() const { return GearEffects::StartSun(mInventory); }
+    int ExtraSupportRows() const { return GearEffects::ExtraSupportRows(mInventory, mLocation); }
+
+private:
+    RunState mState = RunState::NotStarted;
+    int mRound = 0;
+    BoardLocation mLocation = BoardLocation::Lawn;
+    Inventory mInventory{};
+    SessionModifiers mModifiers{};
+    WavePlan mCurrentWave{};
+    std::vector<int> mSelectedPlants;
+    std::mt19937 mRng{0};
+};
+
+} // namespace PvZCustom
