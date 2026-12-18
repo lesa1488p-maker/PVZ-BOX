@@ -57,8 +57,13 @@ public:
     }
 
     // Called only after a valid target and successful effect creation.
+    // Glove cannot complete until both source plant and destination are chosen.
     bool CompleteUse() {
         if (mEquipped < 0 || mState == ActiveUseState::Idle) return false;
+        if (mEquipped == static_cast<int>(Active::Glove) &&
+            mState != ActiveUseState::AwaitingDestination) return false;
+        if (mEquipped != static_cast<int>(Active::Glove) &&
+            mState != ActiveUseState::AwaitingTarget) return false;
         mCooldowns[static_cast<std::size_t>(mEquipped)] = CooldownFor(static_cast<Active>(mEquipped));
         CancelTargeting();
         return true;
