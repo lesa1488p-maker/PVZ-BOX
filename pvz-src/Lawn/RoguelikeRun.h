@@ -42,6 +42,13 @@ public:
         return Start(configured, location, loadout.plants, seed);
     }
 
+    bool StartRandomLocation(const ShopState& profile,
+                             const PlayerLoadout& loadout, std::uint32_t seed) {
+        std::mt19937 locationRng(seed);
+        const BoardLocation location = RollBoardLocation(locationRng);
+        return Start(profile, location, loadout, locationRng());
+    }
+
     bool PrepareRound(int pointBudget, const std::vector<WaveEnemyOption>& enemies) {
         if (mState != RunState::Preparing || pointBudget <= 0) return false;
         mCurrentWave = BuildWave(mRound, pointBudget, enemies, mRng);
