@@ -16,11 +16,17 @@ enum class Crate : uint8_t { Plants, Gear, Active };
 
 struct Inventory {
     std::array<uint8_t, static_cast<std::size_t>(Gear::Count)> gearCopies{};
-    std::array<uint8_t, static_cast<size_t>(Gear::Count)> gearStars{};
-    std::array<bool, static_cast<size_t>(Active::Count)> activeOwned{};
+    std::array<uint8_t, static_cast<std::size_t>(Gear::Count)> gearStars{};
+    std::array<bool, static_cast<std::size_t>(Active::Count)> activeOwned{};
     int equippedActive = -1;
     std::array<int, 3> equippedGears{{-1, -1, -1}};
 };
+
+inline bool IsGearEquipped(const Inventory& inv, Gear item) {
+    for (int equipped : inv.equippedGears)
+        if (equipped == static_cast<int>(item)) return true;
+    return false;
+}
 
 inline int MaxGearCopies(Gear item) {
     switch (item) {
@@ -38,20 +44,21 @@ inline int MaxGearCopies(Gear item) {
 }
 
 inline int StartSunCount(const Inventory& inv) {
-    const int sunPlus = std::min<int>(1, inv.gearCopies[static_cast<size_t>(Gear::SunPlus)]);
-    return 50 + 25 * sunPlus;
+    return 50 + (IsGearEquipped(inv, Gear::SunPlus) &&
+                 inv.gearCopies[static_cast<std::size_t>(Gear::SunPlus)] > 0 ? 25 : 0);
 }
 
 // START PLUS creates three additional support rows at session start.
 // Pool: lily pads. Roof: flower pots. The ordinary lawn gets no extra rows.
 enum class BoardLocation : uint8_t { Lawn, Pool, Roof };
 inline int StartPlusExtraRows(const Inventory& inv, BoardLocation location) {
-    if (inv.gearCopies[static_cast<size_t>(Gear::StartPlus)] == 0) return 0;
+    if (inv.gearCopies[static_cast<std::size_t>(Gear::StartPlus)] == 0 ||
+        !IsGearEquipped(inv, Gear::StartPlus)) return 0;
     return (location == BoardLocation::Pool || location == BoardLocation::Roof) ? 3 : 0;
 }
 
 inline int SeedSlotCount(const Inventory& inv) {
-    return 6 + std::min<int>(4, inv.gearCopies[static_cast<size_t>(Gear::ExtraSeedSlot)]);
+    return 6 + std::min<int>(4, inv.gearCopies[static_cast<std::size_t>(Gear::ExtraSeedSlot)]);
 }
 inline int GearSlotCount(const Inventory& inv) {
     return 1 + std::min<int>(2, inv.gearCopies[static_cast<size_t>(Gear::ExtraGearSlot)]);
