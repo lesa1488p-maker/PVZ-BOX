@@ -10,6 +10,7 @@ int main() {
     assert(AddGear(profile.items, Gear::SunPlus));
     assert(AddGear(profile.items, Gear::BigMoney));
     assert(AddGear(profile.items, Gear::StartPlus));
+    assert(AddActive(profile.items, Active::Oil));
     assert(AddGear(profile.items, Gear::ExtraSeedSlot));
     assert(AddGear(profile.items, Gear::ExtraGearSlot));
     assert(AddGear(profile.items, Gear::ExtraGearSlot));
@@ -19,7 +20,12 @@ int main() {
 
     RoguelikeRun run;
     assert(!run.PrepareRound(10, {}));
-    assert(run.Start(profile, BoardLocation::Pool, {1,2,3,4,5,6,7}, 123));
+    PlayerLoadout loadout;
+    loadout.plants = {1,2,3,4,5,6,7};
+    loadout.activeItem = static_cast<int>(Active::Oil);
+    assert(run.Start(profile, BoardLocation::Pool, loadout, 123));
+    assert(run.EquippedActive() == static_cast<int>(Active::Oil));
+    assert(!run.UsesShovel());
     assert(run.State() == RunState::Preparing);
     assert(run.Round() == 1);
     assert(run.StartSun() == 75);
