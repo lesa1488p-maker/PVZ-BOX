@@ -15,7 +15,7 @@ enum class Active : uint8_t { Oil, IceShroom, BowlingNut, Hammer, Glove, Count }
 enum class Crate : uint8_t { Plants, Gear, Active };
 
 struct Inventory {
-    std::array<uint8_t, static_cast<size_t>(Gear::Count)> gearCopies{};
+    std::array<uint8_t, static_cast<std::size_t>(Gear::Count)> gearCopies{};
     std::array<uint8_t, static_cast<size_t>(Gear::Count)> gearStars{};
     std::array<bool, static_cast<size_t>(Active::Count)> activeOwned{};
     int equippedActive = -1;
@@ -78,16 +78,16 @@ inline bool AddActive(Inventory& inv, Active item) {
 }
 inline bool EquipActive(Inventory& inv, int item) {
     if (item < 0) { inv.equippedActive = -1; return true; }
-    if (item >= static_cast<int>(Active::Count) || !inv.activeOwned[item]) return false;
+    if (item >= static_cast<int>(Active::Count) || !inv.activeOwned[static_cast<std::size_t>(item)]) return false;
     inv.equippedActive = item;
     return true;
 }
 inline bool EquipGear(Inventory& inv, int slot, int item) {
     if (slot < 0 || slot >= GearSlotCount(inv) || slot >= static_cast<int>(inv.equippedGears.size())) return false;
     if (item < 0) { inv.equippedGears[slot] = -1; return true; }
-    if (item >= static_cast<int>(Gear::Count) || inv.gearCopies[item] == 0) return false;
+    if (item >= static_cast<int>(Gear::Count) || inv.gearCopies[static_cast<std::size_t>(item)] == 0) return false;
     for (int i = 0; i < GearSlotCount(inv); ++i)
-        if (i != slot && inv.equippedGears[i] == item) return false;
+        if (i != slot && inv.equippedGears[static_cast<std::size_t>(i)] == item) return false;
     inv.equippedGears[slot] = item;
     return true;
 }
@@ -114,7 +114,7 @@ inline int Roll(Crate crate, const Inventory& inv, URNG& rng) {
         std::array<int, static_cast<size_t>(Gear::Count)> available{};
         int count = 0;
         for (int i = 0; i < static_cast<int>(Gear::Count); ++i)
-            if (inv.gearCopies[i] < MaxGearCopies(static_cast<Gear>(i))) available[count++] = i;
+            if (inv.gearCopies[static_cast<std::size_t>(i)] < MaxGearCopies(static_cast<Gear>(i))) available[count++] = i;
         if (!count) return -1;
         std::uniform_int_distribution<int> d(0, count - 1);
         return available[d(rng)];
@@ -123,7 +123,7 @@ inline int Roll(Crate crate, const Inventory& inv, URNG& rng) {
         std::array<int, static_cast<size_t>(Active::Count)> available{};
         int count = 0;
         for (int i = 0; i < static_cast<int>(Active::Count); ++i)
-            if (!inv.activeOwned[i]) available[count++] = i;
+            if (!inv.activeOwned[static_cast<std::size_t>(i)]) available[count++] = i;
         if (!count) return -1;
         std::uniform_int_distribution<int> d(0, count - 1);
         return available[d(rng)];
