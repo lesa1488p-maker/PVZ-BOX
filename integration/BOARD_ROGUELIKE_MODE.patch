@@ -45,6 +45,14 @@
      if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZOMBIE_TRAP)
      {
          mNumWaves = 10;
+@@ -1180,6 +1218,7 @@
+ 		break;
+ 
+ 	case GameMode::GAMEMODE_VERSUS:
++	case GameMode::GAMEMODE_RESERVED_1:
+ 	case GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_1:
+ 	case GameMode::GAMEMODE_SURVIVAL_HARD_STAGE_1:
+ 	case GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_1:
 --- a/pvz-src/Lawn/Challenge.cpp
 +++ b/pvz-src/Lawn/Challenge.cpp
 @@ -2820,6 +2820,12 @@
@@ -70,9 +78,13 @@
 +    { GAMEMODE_RESERVED_1, 10, CHALLENGE_PAGE_CUSTOM_MINIGAMES, 0, 0, _S("PVZ-BOX") },
      { GAMEMODE_RESERVED_2, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
  };
+ 
 @@ -253,7 +253,7 @@
+ 				case CHALLENGE_PAGE_DS_MINIGAMES: aPageButton->mLabel = _S("DS"); break;
+ 				case CHALLENGE_PAGE_MOBILE_MINIGAMES: aPageButton->mLabel = _S("Mobile"); break;
  				case CHALLENGE_PAGE_CONSOLE_MINIGAMES: aPageButton->mLabel = _S("Console"); break;
 -				case CHALLENGE_PAGE_CUSTOM_MINIGAMES: aPageButton->mLabel = _S("Custom"); break;
 +				case CHALLENGE_PAGE_CUSTOM_MINIGAMES: aPageButton->mLabel = _S("PVZ-BOX"); break;
  				default: break;
  				}
+ 				aPageButton->Resize(minigameTabX, 568, 90, 26);
