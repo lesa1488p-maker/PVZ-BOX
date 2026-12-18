@@ -1,0 +1,59 @@
+--- a/pvz-src/Lawn/System/PlayerInfo.h
++++ b/pvz-src/Lawn/System/PlayerInfo.h
+@@ -9,6 +9,7 @@
+ #include "../../SexierAppFramework/Common.h"
+ #include "../Widget/AchievementsScreen.h"
+ #include "../Plant.h"
++#include "../CrateShop.h"
+ 
+ class PottedPlant
+ {
+@@ -84,6 +85,7 @@
+ #endif
+     bool                mReservedModeSeen;
+     int                 mReservedModeLevel;
++    PvZCustom::ShopState mPvzBoxShop;
+ 
+ public:
+     PlayerInfo();
+--- a/pvz-src/Lawn/System/PlayerInfo.cpp
++++ b/pvz-src/Lawn/System/PlayerInfo.cpp
+@@ -1,5 +1,6 @@
+ #include "DataSync.h"
+ #include "PlayerInfo.h"
++#include "PvzBoxSaveStore.h"
+ #include "../LawnCommon.h"
+ #include "../Widget/ChallengeScreen.h"
+ #include "../../Sexier.TodLib/TodDebug.h"
+@@ -138,6 +139,7 @@
+ 		TodTrace("Failed to player data, resetting it\n");
+ 		Reset();
+ 	}
++	PvZCustom::LoadProfileFile(gSexierAppBase, static_cast<int>(mId), mPvzBoxShop);
+ }
+ 
+           
+@@ -152,6 +154,7 @@
+ 	MkDir(GetAppDataFolder() + _S("userdata"));
+ 	SexierString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
+ 	gSexierAppBase->WriteBytesToFile(aFileName, aWriter.GetDataPtr(), aWriter.GetDataLen());
++	PvZCustom::SaveProfileFile(gSexierAppBase, static_cast<int>(mId), mPvzBoxShop);
+ }
+ 
+           
+@@ -159,6 +162,7 @@
+ {
+ 	SexierString aFilename = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
+ 	gSexierAppBase->EraseFile(aFilename);
++	PvZCustom::DeleteProfileFile(gSexierAppBase, static_cast<int>(mId));
+ #ifdef _HAS_ZOMBATAR
+ 	gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat"), mId));
+ 	gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat.tmp"), mId));
+@@ -179,6 +183,7 @@
+           
+ void PlayerInfo::Reset()
+ {
++	mPvzBoxShop = PvZCustom::ShopState{};
+ 	mLevel = 1;
+ 	mCoins = 0;
+ 	mFinishedAdventure = 0;
