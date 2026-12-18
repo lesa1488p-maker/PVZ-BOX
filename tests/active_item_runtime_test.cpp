@@ -20,11 +20,18 @@ int main() {
 
     assert(runtime.Equip(static_cast<int>(Active::Glove)));
     assert(runtime.BeginUse(ActiveTarget::PlantThenCell) == ActiveUseResult::Accepted);
+    assert(!runtime.CompleteUse()); // no destination: no successful transfer
+    assert(runtime.CooldownRemaining() == 0.0f);
     assert(runtime.SelectPlantForTransfer());
     assert(runtime.State() == ActiveUseState::AwaitingDestination);
     assert(runtime.CompleteUse());
     assert(std::fabs(runtime.CooldownRemaining() - 10.0f) < 0.001f);
 
+    assert(runtime.Equip(static_cast<int>(Active::IceShroom)));
+    assert(runtime.BeginUse(ActiveTarget::Zombie) == ActiveUseResult::WrongTarget);
+    assert(runtime.BeginUse(ActiveTarget::None) == ActiveUseResult::Accepted);
+    assert(runtime.CompleteUse());
+    assert(std::fabs(runtime.CooldownRemaining() - 100.0f) < 0.001f);
     assert(runtime.Equip(-1));
     assert(runtime.BeginUse(ActiveTarget::None) == ActiveUseResult::NotEquipped);
 }
