@@ -53,7 +53,9 @@ inline bool SaveProfileFile(Sexier::SexierAppBase* app, int profileId, const Sho
         MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
 #endif
 
-    if (!replaced) app->EraseFile(temp);
+    if (!replaced) {
+        app->EraseFile(temp);
+    }
     return replaced;
 }
 
