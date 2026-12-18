@@ -55,4 +55,9 @@ int main() {
     assert(run.State() == RunState::Finished);
     assert(profile.coins == 25 * 750);
     assert(!run.Advance());
+    assert(run.StartRandomLocation(profile, loadout, 9876));
+    assert(run.Location() == BoardLocation::Lawn ||
+           run.Location() == BoardLocation::Pool ||
+           run.Location() == BoardLocation::Roof);
+    assert(run.State() == RunState::Preparing);
 }
