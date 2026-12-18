@@ -4,10 +4,10 @@
 #include <vector>
 #include <utility>
 
-#include "../../../SexierAppFramework/SexierAppBase.h"
-#include "../../../SexierAppFramework/Buffer.h"
-#include "../../../SexierAppFramework/Common.h"
-#include "../../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/SexierAppBase.h"
+#include "../../SexierAppFramework/Buffer.h"
+#include "../../SexierAppFramework/Common.h"
+#include "../../Sexier.TodLib/TodCommon.h"
 #include "PvzBoxSaveStore.h"
 
 #ifdef _WIN32
