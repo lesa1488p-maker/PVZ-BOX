@@ -19,21 +19,43 @@ struct Inventory {
     std::array<uint8_t, static_cast<size_t>(Gear::Count)> gearStars{};
     std::array<bool, static_cast<size_t>(Active::Count)> activeOwned{};
     int equippedActive = -1;
+    std::array<int, 3> equippedGears{{-1, -1, -1}};
 };
 
+inline int MaxGearCopies(Gear item) {
+    switch (item) {
+        case Gear::DeskLamp:
+        case Gear::SunPlus:
+        case Gear::GigaSun:
+        case Gear::BigMoney:
+        case Gear::EnergyDrink: return 1;
+        case Gear::ExtraSeedSlot: return 4; // 6 base slots -> 10 maximum
+        case Gear::Chocolate: return 2;
+        case Gear::StartPlus: return 3;
+        case Gear::ExtraGearSlot: return 2; // 1 base slot -> 3 maximum
+        default: return 0;
+    }
+}
+
 inline int StartSunCount(const Inventory& inv) {
-    const auto n = std::min<int>(3, inv.gearCopies[static_cast<size_t>(Gear::StartPlus)]);
-    return 50 + 25 * n;
+    const int sunPlus = std::min<int>(1, inv.gearCopies[static_cast<size_t>(Gear::SunPlus)]);
+    const int startPlus = std::min<int>(3, inv.gearCopies[static_cast<size_t>(Gear::StartPlus)]);
+    return 50 + 25 * (sunPlus + startPlus);
+}
+
+inline int SeedSlotCount(const Inventory& inv) {
+    return 6 + std::min<int>(4, inv.gearCopies[static_cast<size_t>(Gear::ExtraSeedSlot)]);
+}
+inline int GearSlotCount(const Inventory& inv) {
+    return 1 + std::min<int>(2, inv.gearCopies[static_cast<size_t>(Gear::ExtraGearSlot)]);
 }
 inline bool Owns(const Inventory& inv, Active item) {
     return inv.activeOwned[static_cast<size_t>(item)];
 }
 inline bool AddGear(Inventory& inv, Gear item) {
     auto& count = inv.gearCopies[static_cast<size_t>(item)];
-    if (item == Gear::StartPlus && count >= 3) return false;
-    if (count == 255) return false;
+    if (count >= MaxGearCopies(item)) return false;
     ++count;
-    // Star thresholds and effects are gear-specific; the game rules set them.
     return true;
 }
 inline bool AddActive(Inventory& inv, Active item) {
@@ -48,34 +70,28 @@ inline bool EquipActive(Inventory& inv, int item) {
     inv.equippedActive = item;
     return true;
 }
-
-// Former plant upgrades become ordinary plant rewards in this mod.
-// Integer weights: normal plant = 3, former upgrade = 1 (exactly 3x rarer).
-struct PlantReward {
-    int plantId;
-    bool formerUpgrade;
-};
-
-inline constexpr int PlantWeight(const PlantReward& plant) {
-    return plant.formerUpgrade ? 1 : 3;
+inline bool EquipGear(Inventory& inv, int slot, int item) {
+    if (slot < 0 || slot >= GearSlotCount(inv) || slot >= static_cast<int>(inv.equippedGears.size())) return false;
+    if (item < 0) { inv.equippedGears[slot] = -1; return true; }
+    if (item >= static_cast<int>(Gear::Count) || inv.gearCopies[item] == 0) return false;
+    for (int i = 0; i < GearSlotCount(inv); ++i)
+        if (i != slot && inv.equippedGears[i] == item) return false;
+    inv.equippedGears[slot] = item;
+    return true;
 }
+
+// Each plant in the unlocked plant catalog has the same probability.
+// Former upgrades are ordinary standalone plants; no separate weighting.
+struct PlantReward { int plantId; };
 
 template<class It, class URNG>
 inline int RollPlant(It first, It last, URNG& rng) {
-    int totalWeight = 0;
-    for (auto it = first; it != last; ++it) totalWeight += PlantWeight(*it);
-    if (totalWeight <= 0) return -1;
-
-    std::uniform_int_distribution<int> pick(1, totalWeight);
-    int ticket = pick(rng);
-    for (auto it = first; it != last; ++it) {
-        ticket -= PlantWeight(*it);
-        if (ticket <= 0) return it->plantId;
-    }
-    return -1;
+    const auto count = static_cast<int>(last - first);
+    if (count <= 0) return -1;
+    std::uniform_int_distribution<int> pick(0, count - 1);
+    return (first + pick(rng))->plantId;
 }
 
-// Crazy Dave's shop contains exactly these three crates, in this order.
 inline constexpr std::array<Crate, 3> VisibleStoreCrates{
     Crate::Plants, Crate::Gear, Crate::Active
 };
@@ -83,8 +99,13 @@ inline constexpr std::array<Crate, 3> VisibleStoreCrates{
 template<class URNG>
 inline int Roll(Crate crate, const Inventory& inv, URNG& rng) {
     if (crate == Crate::Gear) {
-        std::uniform_int_distribution<int> d(0, static_cast<int>(Gear::Count) - 1);
-        return d(rng); // duplicates intentionally allowed
+        std::array<int, static_cast<size_t>(Gear::Count)> available{};
+        int count = 0;
+        for (int i = 0; i < static_cast<int>(Gear::Count); ++i)
+            if (inv.gearCopies[i] < MaxGearCopies(static_cast<Gear>(i))) available[count++] = i;
+        if (!count) return -1;
+        std::uniform_int_distribution<int> d(0, count - 1);
+        return available[d(rng)];
     }
     if (crate == Crate::Active) {
         std::array<int, static_cast<size_t>(Active::Count)> available{};
@@ -95,7 +116,7 @@ inline int Roll(Crate crate, const Inventory& inv, URNG& rng) {
         std::uniform_int_distribution<int> d(0, count - 1);
         return available[d(rng)];
     }
-    return -1; // Plant rewards use RollPlant with the actual plant catalog.
+    return -1; // Plant crate uses RollPlant with the actual unlocked catalog.
 }
 
 inline int CratePrice(Crate c) {
