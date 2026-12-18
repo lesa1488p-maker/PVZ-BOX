@@ -25,7 +25,13 @@ int main() {
     result = PurchaseCrate(state, Crate::Plants, plants, rng);
     assert(result.status == PurchaseStatus::Purchased);
     assert(state.ownedPlants.size() == static_cast<std::size_t>(previous + 1));
-    assert(!OwnsPlant(state, result.rewardId) == false);
+    assert(OwnsPlant(state, result.rewardId));
+
+    // The last catalog plant can still be unlocked.
+    state.coins = 10000;
+    result = PurchaseCrate(state, Crate::Plants, plants, rng);
+    assert(result.status == PurchaseStatus::Purchased);
+    assert(state.ownedPlants.size() == 3);
 
     // All catalog plants are owned: no charge and no fake reward.
     state.coins = 10000;
