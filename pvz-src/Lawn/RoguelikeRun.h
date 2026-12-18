@@ -2,7 +2,7 @@
 
 #include "RoguelikeSession.h"
 #include "WaveDirector.h"
-#include "CrateShop.h"
+#include "PlayerLoadout.h"
 #include <random>
 #include <limits>
 #include <vector>
@@ -32,6 +32,14 @@ public:
         mCurrentWave = WavePlan{};
         mState = RunState::Preparing;
         return true;
+    }
+
+    bool Start(const ShopState& profile, BoardLocation location,
+               const PlayerLoadout& loadout, std::uint32_t seed) {
+        if (ValidateLoadout(profile, loadout) != LoadoutError::None) return false;
+        ShopState configured = profile;
+        configured.items.equippedActive = loadout.activeItem;
+        return Start(configured, location, loadout.plants, seed);
     }
 
     bool PrepareRound(int pointBudget, const std::vector<WaveEnemyOption>& enemies) {
@@ -69,6 +77,8 @@ public:
     const WavePlan& CurrentWave() const { return mCurrentWave; }
     const std::vector<int>& SelectedPlants() const { return mSelectedPlants; }
     bool IsBossRound() const { return PvZCustom::IsBossRound(mRound); }
+    int EquippedActive() const { return mInventory.equippedActive; }
+    bool UsesShovel() const { return mInventory.equippedActive < 0; }
     int StartSun() const { return GearEffects::StartSun(mInventory); }
     int ExtraSupportRows() const { return GearEffects::ExtraSupportRows(mInventory, mLocation); }
 
