@@ -1,0 +1,43 @@
+#include "RoguelikeRun.h"
+#include <cassert>
+#include <vector>
+using namespace PvZCustom;
+
+int main() {
+    ShopState profile;
+    profile.coins = 0;
+    profile.ownedPlants = {1,2,3,4,5,6,7};
+    assert(AddGear(profile.items, Gear::SunPlus));
+    assert(AddGear(profile.items, Gear::BigMoney));
+    assert(AddGear(profile.items, Gear::StartPlus));
+
+    RoguelikeRun run;
+    assert(!run.PrepareRound(10, {}));
+    assert(run.Start(profile, BoardLocation::Pool, {1,2,3,4,5,6,7}, 123));
+    assert(run.State() == RunState::Preparing);
+    assert(run.Round() == 1);
+    assert(run.StartSun() == 75);
+    assert(run.ExtraSupportRows() == 3);
+    assert(!run.CompleteRound(profile));
+
+    const std::vector<WaveEnemyOption> enemies{{10,1,0,false},{11,3,2,false},{99,1,0,true}};
+    for (int round = 1; round <= 25; ++round) {
+        assert(run.Round() == round);
+        assert(run.IsBossRound() == (round == 25));
+        assert(run.PrepareRound(20, enemies));
+        assert(run.State() == RunState::InRound);
+        assert(!run.PrepareRound(20, enemies));
+        const int before = profile.coins;
+        assert(run.CompleteRound(profile));
+        assert(profile.coins == before + 750);
+        assert(!run.CompleteRound(profile));
+        if (round < 25) {
+            assert(run.Advance());
+            assert(run.State() == RunState::Preparing);
+        }
+    }
+    assert(run.Advance());
+    assert(run.State() == RunState::Finished);
+    assert(profile.coins == 25 * 750);
+    assert(!run.Advance());
+}
