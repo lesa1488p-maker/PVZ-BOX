@@ -20,7 +20,7 @@ int main() {
         const double share = static_cast<double>(count) / 500000.0;
         assert(share > 0.195 && share < 0.205);
     }
-    assert(RollPlantReward(pool.begin(), pool.end(), rng) == -1);
+    assert(RollPlantReward(pool.begin(), pool.begin(), rng) == -1);
 
     // Gear crate: only eligible gears participate, with equal probability.
     Inventory gearPool;
