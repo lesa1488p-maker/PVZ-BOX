@@ -20,7 +20,20 @@ int main() {
     assert(!IsBossRound(24));
     assert(RoundRewardBeforeRounding(inv) == 500.0f);
     assert(AddGear(inv, Gear::BigMoney));
+    inv.equippedGears[0] = static_cast<int>(Gear::BigMoney);
     assert(RoundRewardBeforeRounding(inv) == 750.0f);
+
+    int lawnCount = 0, poolCount = 0, roofCount = 0;
+    for (int i = 0; i < 30000; ++i) {
+        switch (RollBoardLocation(rng)) {
+            case BoardLocation::Lawn: ++lawnCount; break;
+            case BoardLocation::Pool: ++poolCount; break;
+            case BoardLocation::Roof: ++roofCount; break;
+        }
+    }
+    assert(lawnCount > 9500 && lawnCount < 10500);
+    assert(poolCount > 9500 && poolCount < 10500);
+    assert(roofCount > 9500 && roofCount < 10500);
 
     Inventory noLamp{};
     int noLampFullNight = 0;
@@ -41,8 +54,15 @@ int main() {
     assert(gigaCount > Samples * 0.09 && gigaCount < Samples * 0.11);
 
     assert(AddGear(inv, Gear::DeskLamp));
-    for (int i = 0; i < 1000; ++i) {
+    inv.equippedGears[0] = static_cast<int>(Gear::DeskLamp);
+    int fullNightCount = 0;
+    int ordinaryNightCount = 0;
+    for (int i = 0; i < Samples; ++i) {
         const auto roll = RollSessionModifiers(inv, rng);
         assert(!(roll.fullNight && roll.night));
+        fullNightCount += roll.fullNight ? 1 : 0;
+        ordinaryNightCount += roll.night ? 1 : 0;
     }
+    assert(fullNightCount > Samples * 0.045 && fullNightCount < Samples * 0.055);
+    assert(ordinaryNightCount > Samples * 0.225 && ordinaryNightCount < Samples * 0.25);
 }
