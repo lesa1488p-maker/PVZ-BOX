@@ -63,7 +63,12 @@ inline bool AddGear(Inventory& inv, Gear item) {
     auto& count = inv.gearCopies[static_cast<size_t>(item)];
     if (count >= MaxGearCopies(item)) return false;
     ++count;
+    inv.gearStars[static_cast<size_t>(item)] = count;
     return true;
+}
+
+inline int GearStarCount(const Inventory& inv, Gear item) {
+    return inv.gearStars[static_cast<size_t>(item)];
 }
 inline bool AddActive(Inventory& inv, Active item) {
     auto& owned = inv.activeOwned[static_cast<size_t>(item)];
