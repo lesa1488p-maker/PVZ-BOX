@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CustomItems.h"
+#include "GearEffects.h"
 #include <random>
 
 namespace PvZCustom {
@@ -20,7 +20,7 @@ inline SessionModifiers RollSessionModifiers(const Inventory& inventory, URNG& r
     std::bernoulli_distribution gigaRoll(0.10);
 
     SessionModifiers result;
-    result.fullNight = Owns(inventory, Gear::DeskLamp) && fullNightRoll(rng);
+    result.fullNight = GearEffects::Has(inventory, Gear::DeskLamp) && fullNightRoll(rng);
     result.night = !result.fullNight && nightRoll(rng);
     result.fog = fogRoll(rng);
     result.giga = gigaRoll(rng);
