@@ -1,6 +1,6 @@
 # Файловое сохранение PVZ-BOX
 
-`Lawn/System/PvzBoxSaveStore.cpp` подключает бинарный формат `PvzBoxSave.h` к файловой системе игры.
+`Lawn/System/PvzBoxSaveStore.h` подключает бинарный формат `PvzBoxSave.h` к файловой системе игры; реализация header-only и не требует добавлять отдельный translation unit в проект сборки.
 
 - Отдельный файл на профиль: `userdata/pvz-box-user{id}.dat`.
 - Сохранение сначала пишет `.tmp`, проверяет запись и закрытие, затем заменяет основной файл атомарным rename/MoveFileEx.
