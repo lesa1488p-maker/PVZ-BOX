@@ -1,4 +1,4 @@
-name: PVZ-BOX logic tests
+name: PVZ-BOX C++ model tests
 
 on:
   push:
