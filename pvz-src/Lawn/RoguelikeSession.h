@@ -13,6 +13,12 @@ struct SessionModifiers {
 };
 
 template<class URNG>
+inline BoardLocation RollBoardLocation(URNG& rng) {
+    std::uniform_int_distribution<int> pick(0, 2);
+    return static_cast<BoardLocation>(pick(rng));
+}
+
+template<class URNG>
 inline SessionModifiers RollSessionModifiers(const Inventory& inventory, URNG& rng) {
     std::bernoulli_distribution nightRoll(0.25);
     std::bernoulli_distribution fogRoll(0.15);
