@@ -3,6 +3,8 @@
 Патч подключает `GAMEMODE_RESERVED_1` к существующему циклу Board:
 
 - режим получает название `PVZ-BOX` в таблице выбора Challenge;
+- `Board::PickBackground` направляет режим на дневной газон, чтобы не попадать в `TOD_ASSERT()` из-за отсутствующей ветки фона;
+- бюджет волн хранится в штатном `ZombiePicker::mZombiePoints` и уменьшается самим `PutZombieInWave`, а не отдельным счётчиком;
 - `Challenge::InitZombieWaves` разрешает пул зомби;
 - `Board::PickZombieWaves` создаёт 25 волн в штатном массиве `mZombiesInWave`;
 - на 25-й волне появляется Gargantuar как временный босс-заместитель.
