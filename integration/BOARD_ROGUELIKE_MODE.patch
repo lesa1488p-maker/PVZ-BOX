@@ -22,18 +22,17 @@
 +                PutZombieInWave(ZOMBIE_GARGANTUAR, aWave, &aPicker);
 +                continue;
 +            }
-+            int aBudget = 10 + aWave * 5;
++            aPicker.mZombiePoints = 10 + aWave * 5;
 +            int aSpawned = 0;
-+            while (aBudget > 0 && aSpawned < MAX_ZOMBIES_IN_WAVE)
++            while (aPicker.mZombiePoints > 0 && aSpawned < MAX_ZOMBIES_IN_WAVE)
 +            {
 +                const ZombieType aType = aPvzBoxPool[Sexier::Rand((int)(sizeof(aPvzBoxPool) / sizeof(aPvzBoxPool[0])))];
 +                const int aCost = GetZombieDefinition(aType).mZombieValue;
-+                const ZombieType aChosen = aCost <= aBudget ? aType : ZOMBIE_NORMAL;
++                const ZombieType aChosen = aCost <= aPicker.mZombiePoints ? aType : ZOMBIE_NORMAL;
 +                const int aChosenCost = GetZombieDefinition(aChosen).mZombieValue;
-+                if (aChosenCost <= 0 || aChosenCost > aBudget)
++                if (aChosenCost <= 0 || aChosenCost > aPicker.mZombiePoints)
 +                    break;
 +                PutZombieInWave(aChosen, aWave, &aPicker);
-+                aBudget -= aChosenCost;
 +                ++aSpawned;
 +            }
 +            if (aSpawned == 0)
