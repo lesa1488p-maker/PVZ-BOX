@@ -32,6 +32,6 @@ GitHub Actions runs the same checks for pushes and pull requests to this branch.
 
 The standalone logic is not the complete playable mod. It does not yet draw the new UI, spawn the planned waves in Board, alter the board grid, apply all item effects to live game objects, or provide a built game executable.
 
-The original game source archive is not stored in this repository. The PlayerInfo save-lifecycle hook is provided as `integration/PLAYERINFO_SAVE_HOOKS.patch`; apply it to the matching source tree after copying the PVZ-BOX headers and save-store files into their documented paths.
+The original game source archive is available as `pvz-src.zip` in the repository. It includes the game C++ sources and an OpenFL JIT host (`pvz-src/openfl/jit/core.cpp`) that textually includes the gameplay translation units. However, the archive does not include a complete build-system project for that host: the root `CMakeLists.txt` in this branch builds only the standalone logic tests. The PlayerInfo save-lifecycle hook is provided as `integration/PLAYERINFO_SAVE_HOOKS.patch`; apply it to the matching source tree after copying the PVZ-BOX headers and save-store files into their documented paths.
 
 See `docs/TECHNICAL_STATUS_RU.md` for the current technical boundaries.
