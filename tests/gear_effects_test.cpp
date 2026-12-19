@@ -4,6 +4,12 @@
 using namespace PvZCustom;
 
 int main() {
+    Inventory invalidInventory{};
+    assert(!AddGear(invalidInventory, static_cast<Gear>(255)));
+    assert(GearStarCount(invalidInventory, static_cast<Gear>(255)) == 0);
+    assert(!AddActive(invalidInventory, static_cast<Active>(255)));
+    assert(!Owns(invalidInventory, static_cast<Active>(255)));
+
     Inventory inv{};
     assert(GearEffects::StartSun(inv) == 50);
     assert(!GearEffects::PlantsAwake(inv, false));
