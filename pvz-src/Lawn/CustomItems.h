@@ -64,21 +64,27 @@ inline int GearSlotCount(const Inventory& inv) {
     return 1 + std::min<int>(2, inv.gearCopies[static_cast<size_t>(Gear::ExtraGearSlot)]);
 }
 inline bool Owns(const Inventory& inv, Active item) {
-    return inv.activeOwned[static_cast<size_t>(item)];
+    const auto i = static_cast<std::size_t>(item);
+    return i < inv.activeOwned.size() && inv.activeOwned[i];
 }
 inline bool AddGear(Inventory& inv, Gear item) {
-    auto& count = inv.gearCopies[static_cast<size_t>(item)];
+    const auto i = static_cast<std::size_t>(item);
+    if (i >= inv.gearCopies.size()) return false;
+    auto& count = inv.gearCopies[i];
     if (count >= MaxGearCopies(item)) return false;
     ++count;
-    inv.gearStars[static_cast<size_t>(item)] = count;
+    inv.gearStars[i] = count;
     return true;
 }
 
 inline int GearStarCount(const Inventory& inv, Gear item) {
-    return inv.gearStars[static_cast<size_t>(item)];
+    const auto i = static_cast<std::size_t>(item);
+    return i < inv.gearStars.size() ? inv.gearStars[i] : 0;
 }
 inline bool AddActive(Inventory& inv, Active item) {
-    auto& owned = inv.activeOwned[static_cast<size_t>(item)];
+    const auto i = static_cast<std::size_t>(item);
+    if (i >= inv.activeOwned.size()) return false;
+    auto& owned = inv.activeOwned[i];
     if (owned) return false;
     owned = true;
     return true;
